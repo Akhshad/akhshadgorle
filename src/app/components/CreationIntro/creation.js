@@ -15,7 +15,7 @@ precision highp float;
 uniform sampler2D uBg, uAd, uGd, uH; uniform vec2 uRes, uSizeA, uO, uSizeH;
 uniform vec2 uAdSize, uGdSize, uAdOff, uGdOff; uniform float uAdS, uGdS, uSepA, uSepG;
 uniform float uP, uSpark, uZoom, uT, uMotion, uR, uHold;
-uniform vec2 uPar, uParBg, uBob;
+uniform vec2 uPar, uParBg, uBob; uniform float uPanX;
 in vec2 vUv; out vec4 o;
 vec2 coverS(vec2 img){ float ra=uRes.x/uRes.y, ri=img.x/img.y; return ra>ri ? vec2(1., ri/ra) : vec2(ra/ri, 1.); }
 vec2 toImg(vec2 suv, vec2 img){ vec2 uv=(suv-.5)*coverS(img)+.5; return vec2(uv.x,1.-uv.y); }
@@ -26,7 +26,7 @@ float noise(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
   return mix(mix(hash(i),hash(i+vec2(1,0)),f.x), mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x), f.y); }
 float fbm(vec2 p){ float v=0., a=.5; for(int i=0;i<5;i++){ v+=a*noise(p); p=p*2.03+17.1; a*=.5; } return v; }
 float lum(vec3 c){ return dot(c, vec3(.299,.587,.114)); }
-vec2 toWorld(vec2 suv){ vec2 uv=(suv-.5)*coverS(uSizeA)+.5; return vec2(uv.x,1.-uv.y)*uSizeA; }
+vec2 toWorld(vec2 suv){ vec2 uv=(suv-.5)*coverS(uSizeA)+.5; uv.x+=uPanX; return vec2(uv.x,1.-uv.y)*uSizeA; }
 vec4 layer(sampler2D t, vec2 w, vec2 off, float s, vec2 size, float lod){
   vec2 uv=(w-off)/s/size;
   if(uv.x<0.||uv.y<0.||uv.x>1.||uv.y>1.) return vec4(0.);
@@ -112,7 +112,7 @@ export function startCreation({ track, stage, canvas, err, handoffClass }) {
   const prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog); gl.useProgram(prog);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   const aP = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(aP); gl.vertexAttribPointer(aP, 2, gl.FLOAT, false, 0, 0);
-  const U = {}; ['uBg', 'uAd', 'uGd', 'uH', 'uSizeH', 'uRes', 'uSizeA', 'uO', 'uP', 'uSpark', 'uZoom', 'uT', 'uMotion', 'uAdSize', 'uGdSize', 'uAdOff', 'uGdOff', 'uAdS', 'uGdS', 'uSepA', 'uSepG', 'uR', 'uHold', 'uPar', 'uParBg', 'uBob'].forEach(n => U[n] = gl.getUniformLocation(prog, n));
+  const U = {}; ['uBg', 'uAd', 'uGd', 'uH', 'uSizeH', 'uRes', 'uSizeA', 'uO', 'uP', 'uSpark', 'uZoom', 'uT', 'uMotion', 'uAdSize', 'uGdSize', 'uAdOff', 'uGdOff', 'uAdS', 'uGdS', 'uSepA', 'uSepG', 'uR', 'uHold', 'uPar', 'uParBg', 'uBob', 'uPanX'].forEach(n => U[n] = gl.getUniformLocation(prog, n));
   gl.uniform1i(U.uBg, 0); gl.uniform1i(U.uAd, 2); gl.uniform1i(U.uGd, 3); gl.uniform1i(U.uH, 4);
   function tex(unit, src, premul) {
     const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t);
@@ -134,7 +134,9 @@ export function startCreation({ track, stage, canvas, err, handoffClass }) {
   const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
   const ss = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
   let target = 0, cur = 0; const t0 = performance.now();
-  const readScroll = () => { const r = track.getBoundingClientRect(); target = clamp(-r.top / (r.height - innerHeight)); };
+  // Measured against the stage's own height (100vh), not innerHeight: on phones the address bar
+  // makes the two differ, and the stage is what pins and hands off.
+  const readScroll = () => { const r = track.getBoundingClientRect(); target = clamp(-r.top / (r.height - stage.offsetHeight)); };
   // pointer parallax: the figures drift with the cursor, the sky drifts the other way
   let mx = 0, my = 0, tmx = 0, tmy = 0;
   const onMove = (e) => { tmx = e.clientX / innerWidth * 2 - 1; tmy = e.clientY / innerHeight * 2 - 1; };
@@ -145,9 +147,19 @@ export function startCreation({ track, stage, canvas, err, handoffClass }) {
   document.addEventListener('pointerleave', onLeave);
   addEventListener('resize', resize); resize();
 
-  function gapOnScreen(par) { // image-space gap → screen uv (y up), honouring cover fit
+  // On narrow (portrait) screens the cover fit only shows a thin slice of the painting's centre,
+  // and the fingertips sit left of centre, so pan the view sideways to centre them.
+  // Wide screens get no pan, so the desktop framing is unchanged.
+  function panX() {
+    const ra = cv.width / cv.height, ri = sizeA[0] / sizeA[1];
+    if (ra >= ri) return 0;
+    const visible = ra / ri, room = (1 - visible) / 2;
+    const k = ss(1.0, 0.75, ra);                 // ease in between square and portrait
+    return clamp(TOUCH[0] / sizeA[0] - .5, -room, room) * k;
+  }
+  function gapOnScreen(par) { // image-space gap → screen uv (y up), honouring cover fit and pan
     const ra = cv.width / cv.height, ri = sizeA[0] / sizeA[1]; const gx = (TOUCH[0] + par[0]) / sizeA[0], gy = (TOUCH[1] + par[1]) / sizeA[1]; const s = ra > ri ? [1, ri / ra] : [ra / ri, 1];
-    const x = (gx - .5) / s[0] + .5, yDown = (gy - .5) / s[1] + .5; return [x, 1 - yDown];
+    const x = (gx - .5 - panX()) / s[0] + .5, yDown = (gy - .5) / s[1] + .5; return [x, 1 - yDown];
   }
   let raf = 0;
   function frame(now) {
@@ -156,7 +168,7 @@ export function startCreation({ track, stage, canvas, err, handoffClass }) {
     const r = track.getBoundingClientRect();
     // Hand-off: the real hero section sits under the last screen of this track. Once the track
     // is scrolled to its end, both are in the same spot showing the same photo, so fade the stage out.
-    stage.classList.toggle(handoffClass, r.bottom <= innerHeight + 1);
+    stage.classList.toggle(handoffClass, r.bottom <= stage.offsetHeight + 1);
     if (r.bottom < 0 || r.top > innerHeight) return;
     cur += (target - cur) * (reduced ? 1 : 0.09);
     const s = cur;
@@ -173,7 +185,7 @@ export function startCreation({ track, stage, canvas, err, handoffClass }) {
     if (ready) {
       const O = gapOnScreen(par);
       gl.uniform2f(U.uRes, cv.width, cv.height); gl.uniform2f(U.uSizeA, sizeA[0], sizeA[1]); gl.uniform2f(U.uSizeH, sizeH[0], sizeH[1]);
-      gl.uniform2f(U.uO, O[0], O[1]); gl.uniform1f(U.uP, p); gl.uniform1f(U.uSpark, spark); gl.uniform1f(U.uZoom, zoom); gl.uniform1f(U.uSepG, sepG); gl.uniform1f(U.uSepA, sepA);
+      gl.uniform2f(U.uO, O[0], O[1]); gl.uniform1f(U.uPanX, panX()); gl.uniform1f(U.uP, p); gl.uniform1f(U.uSpark, spark); gl.uniform1f(U.uZoom, zoom); gl.uniform1f(U.uSepG, sepG); gl.uniform1f(U.uSepA, sepA);
       gl.uniform1f(U.uR, R); gl.uniform1f(U.uHold, hold); gl.uniform2f(U.uPar, par[0], par[1]);
       gl.uniform2f(U.uParBg, -mx * 0.006 * mo, -my * 0.004 * mo); gl.uniform2f(U.uBob, 0, Math.sin(t * 0.9) * 5 * mo);
       gl.uniform2f(U.uAdSize, sizeAd[0], sizeAd[1]); gl.uniform2f(U.uGdSize, sizeGd[0], sizeGd[1]);
