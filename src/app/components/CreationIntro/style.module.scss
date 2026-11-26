@@ -1,0 +1,44 @@
+/* Scroll track holding a sticky WebGL stage: hands → spark → portal → hero photo.
+   The hero section overlaps the track's last screen (negative margin), sitting under the stage,
+   so when the track ends the stage fades away and the real hero is already in place. */
+.track {
+  position: relative;
+  z-index: 1; // above the hero section it overlaps
+  height: 640vh; // total scroll length; larger plays it slower
+  margin-bottom: -100vh; // the hero (100vh tall) slides in underneath the last screen
+  color: #efe9de; // no background: it would hide the hero underneath once the stage fades
+  pointer-events: none; // let clicks reach the hero once the stage has faded
+}
+
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100vh; // must match the hero section's height for a seamless hand-off
+  overflow: hidden;
+  transition: opacity 0.5s ease;
+}
+
+.handoff {
+  opacity: 0;
+}
+
+.gl {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.err {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  text-align: center;
+
+  &[hidden] {
+    display: none;
+  }
+}

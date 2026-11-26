@@ -1,7 +1,7 @@
 .header{
     position: absolute;
     display: flex;
-    z-index: 1;
+    z-index: 2; // above the Creation intro (z-index 1)
     top: 0;
     color: #ffffff;
     text-shadow: 0 1px 8px rgba(0, 0, 0, 0.35);
