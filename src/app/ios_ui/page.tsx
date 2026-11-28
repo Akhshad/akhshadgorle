@@ -43,7 +43,7 @@ const ios = () => {
     />
     
     <div className="relative flex h-[500px] w-full flex-col items-center justify-center overflow-hidden rounded-lg border bg-background">
-      <span className="pointer-events-none z-10 whitespace-pre-wrap bg-gradient-to-b from-[#ffd319] via-[#ff2975] to-[#8c1eff] bg-clip-text text-center text-7xl font-bold leading-none tracking-tighter text-transparent">    
+      <span className="pointer-events-none z-10 whitespace-pre-wrap bg-gradient-to-b from-[#ffd319] via-[#ff2975] to-[#8c1eff] bg-clip-text text-center text-3xl sm:text-5xl lg:text-6xl font-bold leading-tight tracking-tighter text-transparent px-6">    
       If you think this is all I’ve got…<br/>
       lol, bless your optimism.
       </span>
@@ -135,6 +135,7 @@ const cards = [
       className: "col-span-1",
       thumbnail:
         "/images/W_logo.png",
+      imagePosition: "center", // keep the whole W mark in view on short phone cards
     },
     {
       id: 3,
@@ -142,6 +143,7 @@ const cards = [
       className: "col-span-1",
       thumbnail:
         "/images/app_icon.png",
+      imagePosition: "center 48%", // centre on the Woofy's app icon, not the phone's corner
     },
     {
       id: 4,

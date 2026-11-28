@@ -1,6 +1,6 @@
 .main {
-  margin-bottom: 10vh;
-  margin-top: 160px;
+  /* no outer margins: they left bands of page background above and below the black section */
+  margin: 0;
 }
 
 .container {
@@ -33,4 +33,15 @@
   height: 100%;
   width: 100%;
   object-fit: cover;
+  pointer-events: none; /* background loop: no tapping to pause */
+}
+
+/* hide the play/pause overlay iOS Safari and Chrome can draw on a video */
+.stickyMask video::-webkit-media-controls,
+.stickyMask video::-webkit-media-controls-panel,
+.stickyMask video::-webkit-media-controls-play-button,
+.stickyMask video::-webkit-media-controls-start-playback-button,
+.stickyMask video::-webkit-media-controls-overlay-play-button{
+  display: none !important;
+  -webkit-appearance: none;
 }

@@ -19,6 +19,27 @@ type Project = {
 
 const projects: Project[] = [
   {
+    title: "Celestia Banquets",
+    description:
+      "A rooftop banquet and event venue in Nagpur. Timeless luxury for every celebration, from an intimate mehendi evening to a wedding for two thousand.",
+    image: "/images/projects/celestia-banquets.webp",
+    href: "https://celestiabanquets.com/",
+    cta: "Visit site",
+    external: true,
+    glow: "hover:shadow-emerald-500/[0.8]",
+  },
+  {
+    title: "Spotify Camp Nou",
+    description:
+      "A fan-made 3D seat picker for Barcelona's stadium. Choose a stand, block, row and seat, preview your view of the pitch, or book a VIP suite.",
+    image: "/images/projects/spotify-camp-nou.webp",
+    href: "https://spotify-camp-nou.vercel.app/",
+    cta: "Visit site",
+    external: true,
+    // two-tone glow: blue on the left, red on the right (Barça colours)
+    glow: "hover:!shadow-[-24px_0_48px_-8px_rgba(37,99,235,0.8),24px_0_48px_-8px_rgba(220,38,38,0.8)]",
+  },
+  {
     title: "TourIQ",
     description:
       "Dynamic pricing for tour and activity operators. Every departure is priced on what its day is worth, with approved prices pushed straight to FareHarbor and Peek Pro.",

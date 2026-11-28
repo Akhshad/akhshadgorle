@@ -1,5 +1,4 @@
 .header{
-    position: absolute;
     display: flex;
     z-index: 2; // above the Creation intro (z-index 1)
     top: 0;
@@ -11,6 +10,19 @@
     font-weight: 500;
     box-sizing: border-box;
     align-items: center;
+
+    /* Pinned to the top while the Creation intro and the hero are on screen (the intro is
+       several screens long, so a header that scrolled with the page was gone by the hero);
+       tucks away once the hero scrolls off. See the scroll check in index.js. */
+    position: fixed;
+    transition: transform 0.35s cubic-bezier(0.76, 0, 0.24, 1);
+    &.tucked{
+        transform: translateY(-100%);
+        pointer-events: none;
+    }
+    @media (max-width: 767px) {
+        padding: 20px;
+    }
     
     .logo{
         display: flex;

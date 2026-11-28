@@ -9,6 +9,8 @@ type Card = {
   content: JSX.Element | React.ReactNode | string;
   className: string;
   thumbnail: string;
+  // where the thumbnail is anchored inside the card (CSS object-position); defaults to the top
+  imagePosition?: string;
 };
 
 export const LayoutGrid = ({ cards }: { cards: Card[] }) => {
@@ -66,8 +68,9 @@ const ImageComponent = ({ card }: { card: Card }) => {
       src={card.thumbnail}
       height="500"
       width="500"
+      style={{ objectPosition: card.imagePosition ?? "top" }}
       className={cn(
-        "object-cover object-top absolute inset-0 h-full w-full transition duration-200"
+        "object-cover absolute inset-0 h-full w-full transition duration-200"
       )}
       alt="thumbnail"
     />

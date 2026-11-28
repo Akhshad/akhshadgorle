@@ -27,10 +27,14 @@ float noise(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
 float fbm(vec2 p){ float v=0., a=.5; for(int i=0;i<5;i++){ v+=a*noise(p); p=p*2.03+17.1; a*=.5; } return v; }
 float lum(vec3 c){ return dot(c, vec3(.299,.587,.114)); }
 vec2 toWorld(vec2 suv){ vec2 uv=(suv-.5)*coverS(uSizeA)+.5; uv.x+=uPanX; return vec2(uv.x,1.-uv.y)*uSizeA; }
+// Sample unconditionally, then mask: an early return before texture() leaves the 2×2 pixel quads
+// on the layer's edge without valid derivatives, and mobile GPUs then pick a garbage mip level,
+// drawing a thin line along the edge of God's image.
 vec4 layer(sampler2D t, vec2 w, vec2 off, float s, vec2 size, float lod){
   vec2 uv=(w-off)/s/size;
-  if(uv.x<0.||uv.y<0.||uv.x>1.||uv.y>1.) return vec4(0.);
-  return lod<0. ? texture(t,uv) : textureLod(t,uv,lod);
+  vec4 c = lod<0. ? texture(t,uv) : textureLod(t,uv,lod);   // wrap is CLAMP_TO_EDGE
+  float inside = step(0.,uv.x)*step(0.,uv.y)*step(uv.x,1.)*step(uv.y,1.);
+  return c*inside;
 }
 // straight-alpha sky, premultiplied figures; God behind Adam
 vec3 comp(vec2 w, float lod){
@@ -176,7 +180,7 @@ export function startCreation({ track, stage, canvas, err, handoffClass }) {
     const close = 1 - ss(0, .3, s), sepG = 720 * close, sepA = 60 * close;
     const t = (now - t0) / 1000, mo = reduced ? 0 : 1;
     const spark = ss(.28, .35, s) * (1 - ss(.37, .45, s));          // flash at the touch
-    const open = ss(.34, .44, s), expand = ss(.6, .85, s);          // portal forms, hovers, then tears open
+    const open = ss(.34, .44, s), expand = ss(.6, .96, s);          // portal forms, hovers, then tears open
     const hold = open * (1 - expand);
     const R = (0.078 + (0.006 * Math.sin(t * 2.1) + 0.004 * Math.sin(t * 3.7)) * mo) * open + Math.pow(expand, 1.6) * 1.9;
     const p = expand;

@@ -1,6 +1,6 @@
 function Footer() {
   return (
-    <footer className="bg-[#1E1E1E] text-gray-400 py-12 lg:mt-0 mt-[30rem]">
+    <footer className="bg-[#1E1E1E] text-gray-400 py-12">
         <div className="max-w-6xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 px-4 sm:px-6 lg:px-8">
         <div> 
           <h2 className="text-white text-lg font-semibold mb-4">About</h2>
@@ -95,7 +95,7 @@ function Footer() {
 
         </div>
         </div>
-        <p className="text-center text-sm pt-8">© 2024  All rights Reserved.</p>
+        <p className="text-center text-sm pt-8">© 2026 All rights reserved.</p>
         <p className="text-center pt-3 ">Designed & Developed by <span className="text-blue-400?? hover:text-pink-500 font-bold">Akhshad Gorle</span></p>
     </footer>
   )

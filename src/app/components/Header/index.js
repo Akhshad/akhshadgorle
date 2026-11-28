@@ -1,17 +1,17 @@
 'use client'; // Mark `Header` as a Client Component (Solution 1)
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import styles from './style.module.scss';
 import { usePathname } from 'next/navigation';
 import { AnimatePresence } from 'framer-motion';
 import Nav from './nav'; // Import the Nav component
 import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Rounded from '../../common/RoundedButton';
 import Magnetic from '../../common/Magnetic';
 
 export default function Header() {
   const header = useRef(null);
   const [isActive, setIsActive] = useState(false);
+  const [tucked, setTucked] = useState(false);
   const pathname = usePathname();
   const button = useRef(null);
 
@@ -20,24 +20,35 @@ export default function Header() {
     setIsActive(false); // Reset active state on pathname change
   }, [pathname]); // Only depend on pathname
 
-  // GSAP animation setup (consider adding comments for clarity)
-  useLayoutEffect(() => {
-    gsap.registerPlugin(ScrollTrigger);
-    gsap.to(button.current, {
-      scrollTrigger: {
-        trigger: document.documentElement,
-        start: 0,
-        end: window.innerHeight,
-        onLeave: () => gsap.to(button.current, { scale: 1, duration: 0.25, ease: "power1.out" }),
-        onEnterBack: () =>
-          gsap.to(button.current, { scale: 0, duration: 0.25, ease: "power1.out" }),
-      },
-    });
+  // The header is pinned to the top (see style.module.scss) only while the Creation intro
+  // and the hero are on screen; below the hero it stays tucked away.
+  useEffect(() => {
+    let raf = 0;
+    const check = () => {
+      const hero = document.querySelector('[data-hero]');
+      setTucked(hero ? hero.getBoundingClientRect().bottom < 80 : window.scrollY > window.innerHeight);
+    };
+    // re-check on the next frame too, so a big jump is measured after layout settles
+    const onScroll = () => { check(); cancelAnimationFrame(raf); raf = requestAnimationFrame(check); };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
   }, []);
+
+  // The round menu button (desktop/tablet) takes over once the header tucks away, and hides
+  // again when the header comes back, so the two never overlap.
+  useEffect(() => {
+    gsap.to(button.current, { scale: tucked ? 1 : 0, duration: 0.25, ease: "power1.out" });
+  }, [tucked]);
 
   return (
     <>
-     <div ref={header} className={styles.header}>
+     <div ref={header} className={`${styles.header} ${tucked ? styles.tucked : ''}`}>
             <div className={styles.logo}>
                 <p className={styles.copyright}>©</p>
                 <div className={styles.name}>

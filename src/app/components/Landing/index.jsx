@@ -48,7 +48,7 @@ export default function Home() {
   }, []);
 
   return (
-    <motion.main variants={slideUp} initial="initial" animate="enter" className={styles.landing}>
+    <motion.main variants={slideUp} initial="initial" animate="enter" className={styles.landing} data-hero>
       <Image
         src="/images/hero.webp"
         alt="Akhshad balancing on one leg on a boulder in a mountain meadow"

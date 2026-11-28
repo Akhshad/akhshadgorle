@@ -8,6 +8,13 @@
     padding-bottom: 120px;
     display: flex;
     justify-content: center;
+    /* phones: the desktop side padding alone was wider than the screen */
+    @media (max-width: 767px) {
+        padding-left: 24px;
+        padding-right: 24px;
+        padding-top: 72px; // 200px left a big empty band above the text on phones
+        padding-bottom: 72px;
+    }
     .body{
         max-width: 1400px;
         display: flex;
@@ -34,6 +41,11 @@
                 width: 80%;
                 font-weight: 300;
             }
+            /* phones: smaller text for both paragraphs */
+            @media (max-width: 767px) {
+                &:nth-of-type(1){ font-size: 24px; }
+                &:nth-of-type(2){ font-size: 14px; }
+            }
         }
         .button{
             top: 80%;
@@ -54,6 +66,19 @@
                 font-weight: 300;
                 position: relative;
                 z-index: 1;
+            }
+        }
+        /* phones: stack text, then the photo below it, instead of the photo floating over the text */
+        @media (max-width: 767px) {
+            flex-direction: column;
+            gap: 24px;
+            .button{
+                position: relative;
+                top: auto;
+                left: auto;
+                width: 140px;
+                height: 140px;
+                margin-left: auto;
             }
         }
     }
