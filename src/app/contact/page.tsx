@@ -32,6 +32,7 @@ export default function Contact() {
   const [message, setMessage] = useState("");
   const [copied, setCopied] = useState(false);
   const [status, setStatus] = useState<Status>("idle");
+  const [sentTo, setSentTo] = useState<string | null>(null); // first name shown in the thank-you popup
 
   const send = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -64,6 +65,7 @@ export default function Contact() {
       if (!res.ok || data.success === false) throw new Error(data.message || "send failed");
       setStatus("sent");
       haptics.success();
+      setSentTo(name.trim().split(/\s+/)[0] || "there");
       setName("");
       setEmail("");
       setMessage("");
@@ -216,6 +218,7 @@ export default function Contact() {
           </form>
         </div>
       </main>
+      <SentPopup name={sentTo} onClose={() => { haptics.tap(); setSentTo(null); }} />
       <Footer />
     </>
   );
@@ -310,5 +313,80 @@ function SendButton({ status }: { status: Status }) {
         </AnimatePresence>
       </motion.button>
     </div>
+  );
+}
+
+// Thank-you popup after a successful send. It springs in with a self-drawing tick; Android buzzes
+// as it appears (from the send), and its Done button gives a tap haptic everywhere, iPhone included.
+function SentPopup({ name, onClose }: { name: string | null; onClose: () => void }) {
+  const reduce = useReducedMotion();
+
+  React.useEffect(() => {
+    if (!name) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [name, onClose]);
+
+  return (
+    <AnimatePresence>
+      {name && (
+        <motion.div
+          key="sent-popup"
+          className="fixed inset-0 z-[80] flex items-center justify-center bg-black/50 px-6 backdrop-blur-sm"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          onClick={onClose}
+        >
+          <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="sent-title"
+            className="w-full max-w-sm rounded-3xl border border-white/10 bg-[#141516] p-8 text-center shadow-2xl"
+            initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.85, y: 24 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.92, y: 12 }}
+            transition={{ type: "spring", stiffness: 380, damping: 26 }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <motion.div
+              className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#16a34a]"
+              initial={reduce ? false : { scale: 0 }}
+              animate={{ scale: 1 }}
+              transition={{ type: "spring", stiffness: 500, damping: 18, delay: 0.08 }}
+            >
+              <svg width="30" height="30" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <motion.path
+                  d="M5 12.5l4.5 4.5L19 7.5"
+                  stroke="white"
+                  strokeWidth="2.6"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  initial={{ pathLength: reduce ? 1 : 0 }}
+                  animate={{ pathLength: 1 }}
+                  transition={{ duration: 0.4, delay: 0.25 }}
+                />
+              </svg>
+            </motion.div>
+            <h3 id="sent-title" className="mt-6 text-2xl font-bold text-white">
+              Thanks, {name}!
+            </h3>
+            <p className="mt-2 text-neutral-400">
+              Your message is in my inbox. I&apos;ll get back to you within a couple of days.
+            </p>
+            <motion.button
+              type="button"
+              autoFocus
+              onClick={onClose}
+              whileTap={{ scale: 0.95 }}
+              className="mt-7 w-full rounded-full bg-white py-3 text-sm font-semibold text-black hover:bg-[#275BE1] hover:text-white transition-colors"
+            >
+              Done
+            </motion.button>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }
