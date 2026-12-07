@@ -26,7 +26,9 @@ export default function Header() {
     let raf = 0;
     const check = () => {
       const hero = document.querySelector('[data-hero]');
-      setTucked(hero ? hero.getBoundingClientRect().bottom < 80 : window.scrollY > window.innerHeight);
+      // Home: stay through the intro and hero. Other pages: only at the very top, so it
+      // never floats over the page's own content.
+      setTucked(hero ? hero.getBoundingClientRect().bottom < 80 : window.scrollY > 40);
     };
     // re-check on the next frame too, so a big jump is measured after layout settles
     const onScroll = () => { check(); cancelAnimationFrame(raf); raf = requestAnimationFrame(check); };
