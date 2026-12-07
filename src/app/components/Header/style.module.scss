@@ -21,7 +21,8 @@
         pointer-events: none;
     }
     @media (max-width: 767px) {
-        padding: 20px;
+        padding: 20px 14px 20px 20px;
+        font-size: 14px; // logo plus three links (Home, Behance, Contact) must fit a 360px phone
     }
     
     .logo{
@@ -80,6 +81,9 @@
             z-index: 1;
             padding: 15px;
             cursor: pointer;
+            @media (max-width: 767px) {
+                padding: 12px 7px; // tighter on phones so Contact fits
+            }
             &:hover{
                 .indicator{
                     transform: scale(1);

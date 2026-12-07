@@ -73,12 +73,12 @@ export default function Header() {
               <div className={styles.indicator}></div>
             </div>
           </Magnetic>
-          {/* <Magnetic>
+          <Magnetic>
             <div className={styles.el}>
-              <a href="/contact" target="_blank" rel="noopener noreferrer">Contact</a>
+              <a href="/contact">Contact</a>
               <div className={styles.indicator}></div>
             </div>
-          </Magnetic> */}
+          </Magnetic>
         </div>
       </div>
       <div ref={button} className={styles.headerButtonContainer}>

@@ -32,7 +32,10 @@ const navItems = [
     title: "Ios Ui",
     href: "/ios_ui",
   },
- 
+  {
+    title: "Contact",
+    href: "/contact",
+  },
 ];
 
 function Nav() {

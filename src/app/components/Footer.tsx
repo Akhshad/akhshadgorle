@@ -62,6 +62,14 @@ function Footer() {
                Ios Ui
               </a>
             </li>
+            <li>
+              <a
+                href="/contact"
+                className="hover:text-white transition-colors duration-300"
+              >
+                Contact
+              </a>
+            </li>
           </ul>
         </div>
         <div>
