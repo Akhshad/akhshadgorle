@@ -37,13 +37,14 @@ export default function Index() {
 
     return (
         <motion.div variants={slideUp} initial="initial" exit="exit" className={styles.introduction}>
-            {dimension.width > 0 && 
-            <>
-                <motion.p variants={opacity} initial="initial" animate="enter"><span></span>{words[index]}</motion.p>
+            {/* The greeting comes with the server's HTML, already visible: it is the first thing
+                on screen, so waiting for JavaScript and then fading it in from 0 made it the
+                page's slowest paint (PageSpeed's LCP). Only the curve below needs the screen size. */}
+            <motion.p variants={opacity} initial={false} animate="enter"><span></span>{words[index]}</motion.p>
+            {dimension.width > 0 &&
                 <svg>
                     <motion.path variants={curve} initial="initial" exit="exit"></motion.path>
                 </svg>
-            </>
             }
         </motion.div>
     )
