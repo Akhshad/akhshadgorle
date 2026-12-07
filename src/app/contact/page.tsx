@@ -17,7 +17,7 @@ const topics = ["Website", "UI/UX Design", "Branding & Logo", "Social Media", "S
 // Web3Forms delivers each message to the inbox the key was created for (akhshadgorle@gmail.com).
 // The key is designed to be public: it can only send to that inbox. Without one, sending falls
 // back to the visitor's email app. An env var can override it.
-const WEB3FORMS_KEY = process.env.NEXT_PUBLIC_WEB3FORMS_KEY || "cc4378ab-9e8a-48a1-8cc4-585040740d26";
+const WEB3FORMS_KEY = process.env.NEXT_PUBLIC_WEB3FORMS_KEY || "9cb7102a-2bf2-4cf1-a03f-80b6177d0bf0";
 
 type Status = "idle" | "sending" | "sent" | "error";
 
