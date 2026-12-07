@@ -55,6 +55,7 @@ export default function Home() {
         fill
         priority
         sizes="100vw"
+        quality={60} // full-bleed photo: 60 looks the same as the default 75 and is ~40% lighter
         style={{ objectFit: 'cover', objectPosition: 'center 40%' }}
       />
       <div className={styles.sliderContainer}>

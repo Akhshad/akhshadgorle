@@ -26,46 +26,11 @@
   isolation: isolate;
   overflow: hidden;
 
-  /* Apple-style liquid glass: mostly clear, the background bends through it
-     (SVG refraction filter, Chromium only) and light catches the rim. */
-  background: linear-gradient(
-    135deg,
-    rgba(255, 255, 255, 0.1) 0%,
-    rgba(255, 255, 255, 0.02) 50%,
-    rgba(255, 255, 255, 0.07) 100%
-  );
-  /* Safari / fallback: clear frosted glass */
-  -webkit-backdrop-filter: blur(10px) saturate(180%) brightness(1.06);
-  backdrop-filter: blur(10px) saturate(180%) brightness(1.06);
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  box-shadow:
-    /* bright rim along the top edge and a softer one along the bottom */
-    inset 0 1px 0.5px rgba(255, 255, 255, 0.55),
-    inset 0 -1px 0.5px rgba(255, 255, 255, 0.18),
-    /* thickness: light bouncing inside the glass edges */
-    inset 2px 2px 6px -2px rgba(255, 255, 255, 0.35),
-    inset -2px -2px 6px -2px rgba(255, 255, 255, 0.15),
-    inset 0 0 20px rgba(255, 255, 255, 0.04),
-    0 12px 32px rgba(0, 0, 0, 0.35);
-}
-
-/* Chromium (Chrome, Brave, Edge) can bend the background through an SVG filter.
-   MobileNav sets data-liquid-glass on <html> only in those browsers. */
-:global(html[data-liquid-glass]) .bar {
-  backdrop-filter: url(#liquid-glass-refract) blur(1.5px) saturate(180%) brightness(1.08);
-}
-
-/* specular highlight sweeping across the top-right, like light on curved glass */
-.bar::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background:
-    radial-gradient(120% 70% at 85% -10%, rgba(255, 255, 255, 0.35), transparent 55%),
-    radial-gradient(80% 60% at 10% 120%, rgba(255, 255, 255, 0.12), transparent 60%);
-  pointer-events: none;
-  z-index: -1;
+  /* Plain blurred glass: a faint tint over the blurred page behind, no highlights or rim lighting */
+  background: rgba(255, 255, 255, 0.08);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
 }
 
 .item {
@@ -124,11 +89,4 @@
     0 2px 8px rgba(0, 0, 0, 0.2);
 }
 
-/* hidden SVG that holds the refraction filter */
-.defs {
-  position: absolute;
-  width: 0;
-  height: 0;
-  overflow: hidden;
-  pointer-events: none;
-}
+

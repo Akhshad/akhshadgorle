@@ -27,36 +27,12 @@ export default function MobileNav() {
   // Close the menu whenever the page changes.
   useEffect(() => setMenuOpen(false), [pathname]);
 
-  // Only Chromium browsers (Chrome, Brave, Edge) can refract the background
-  // through an SVG backdrop filter; others keep the frosted-glass fallback.
-  useEffect(() => {
-    if ("userAgentData" in navigator) {
-      document.documentElement.setAttribute("data-liquid-glass", "");
-    }
-  }, []);
-
   const activeHref = menuOpen
     ? "more"
     : tabs.find((t) => (t.href === "/" ? pathname === "/" : pathname.startsWith(t.href)))?.href ?? "more";
 
   return (
     <>
-      {/* Liquid-glass refraction: a smooth, low-frequency noise field displaces
-          whatever is behind the glass, so it appears to bend through a curved lens.
-          Used by the bar here and by the compact music player (Chromium only). */}
-      <svg className={styles.defs} aria-hidden="true" focusable="false">
-        <filter id="liquid-glass-refract" x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
-          <feTurbulence type="fractalNoise" baseFrequency="0.006 0.014" numOctaves="2" seed="11" result="noise" />
-          <feGaussianBlur in="noise" stdDeviation="2.5" result="smoothNoise" />
-          <feDisplacementMap
-            in="SourceGraphic"
-            in2="smoothNoise"
-            scale="38"
-            xChannelSelector="R"
-            yChannelSelector="G"
-          />
-        </filter>
-      </svg>
 
       <AnimatePresence mode="wait">{menuOpen && <Nav />}</AnimatePresence>
 

@@ -388,20 +388,12 @@
     border-radius: 18px;
     justify-content: center;
     align-items: center;
-    background: linear-gradient(
-      135deg,
-      rgba(255, 255, 255, 0.1) 0%,
-      rgba(255, 255, 255, 0.02) 50%,
-      rgba(255, 255, 255, 0.07) 100%
-    );
-    -webkit-backdrop-filter: blur(10px) saturate(180%) brightness(1.06);
-    backdrop-filter: blur(10px) saturate(180%) brightness(1.06);
-    border: 1px solid rgba(255, 255, 255, 0.28);
-    box-shadow:
-      inset 0 1px 0.5px rgba(255, 255, 255, 0.55),
-      inset 0 -1px 0.5px rgba(255, 255, 255, 0.18),
-      inset 2px 2px 6px -2px rgba(255, 255, 255, 0.35),
-      0 12px 32px rgba(0, 0, 0, 0.35);
+    /* plain blurred glass, matching the bottom nav */
+    background: rgba(255, 255, 255, 0.08);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    box-shadow: none;
   }
   .card:hover {
     transform: none;
@@ -434,10 +426,5 @@
   .panel {
     left: auto;
     right: 0;
-  }
-}
-@media (max-width: 767px) {
-  :global(html[data-liquid-glass]) .card {
-    backdrop-filter: url(#liquid-glass-refract) blur(1.5px) saturate(180%) brightness(1.08);
   }
 }
