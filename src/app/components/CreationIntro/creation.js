@@ -145,7 +145,12 @@ export function startCreation({ track, stage, canvas, err, handoffClass }) {
   let mx = 0, my = 0, tmx = 0, tmy = 0;
   const onMove = (e) => { tmx = e.clientX / innerWidth * 2 - 1; tmy = e.clientY / innerHeight * 2 - 1; };
   const onLeave = () => { tmx = 0; tmy = 0; };
-  const resize = () => { const dpr = Math.min(devicePixelRatio || 1, 2); cv.width = Math.round(cv.clientWidth * dpr); cv.height = Math.round(cv.clientHeight * dpr); gl.viewport(0, 0, cv.width, cv.height); readScroll(); };
+  // Pixel budget: the painted scene stays soft, so 1.5x density is plenty even on 3x phones.
+  // Without a real GPU the shader runs on the CPU and would freeze the page, so go to half resolution.
+  const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+  const renderer = dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)) : '';
+  const software = /swiftshader|llvmpipe|softpipe|software|basic render/i.test(renderer);
+  const resize = () => { const dpr = software ? 0.5 : Math.min(devicePixelRatio || 1, 1.5); cv.width = Math.round(cv.clientWidth * dpr); cv.height = Math.round(cv.clientHeight * dpr); gl.viewport(0, 0, cv.width, cv.height); readScroll(); };
   addEventListener('scroll', readScroll, { passive: true });
   addEventListener('pointermove', onMove, { passive: true });
   document.addEventListener('pointerleave', onLeave);
@@ -165,7 +170,7 @@ export function startCreation({ track, stage, canvas, err, handoffClass }) {
     const ra = cv.width / cv.height, ri = sizeA[0] / sizeA[1]; const gx = (TOUCH[0] + par[0]) / sizeA[0], gy = (TOUCH[1] + par[1]) / sizeA[1]; const s = ra > ri ? [1, ri / ra] : [ra / ri, 1];
     const x = (gx - .5 - panX()) / s[0] + .5, yDown = (gy - .5) / s[1] + .5; return [x, 1 - yDown];
   }
-  let raf = 0;
+  let raf = 0, lastDraw = -1e9;
   function frame(now) {
     raf = requestAnimationFrame(frame);
     // skip drawing once the track is fully scrolled past or not yet reached
@@ -186,7 +191,12 @@ export function startCreation({ track, stage, canvas, err, handoffClass }) {
     const p = expand;
     mx += (tmx - mx) * 0.06; my += (tmy - my) * 0.06;
     const par = [mx * 16 * mo, my * 10 * mo];
-    if (ready) {
+    // Idle (no scroll or cursor movement in progress) only the slow drift and grain animate,
+    // so draw at 30fps, or a few times a second without a GPU; while moving, every frame.
+    const moving = Math.abs(target - cur) > 5e-4 || Math.abs(tmx - mx) > 2e-3 || Math.abs(tmy - my) > 2e-3;
+    const minGap = moving ? (software ? 66 : 0) : (software ? 250 : 30);
+    if (ready && now - lastDraw >= minGap) {
+      lastDraw = now;
       const O = gapOnScreen(par);
       gl.uniform2f(U.uRes, cv.width, cv.height); gl.uniform2f(U.uSizeA, sizeA[0], sizeA[1]); gl.uniform2f(U.uSizeH, sizeH[0], sizeH[1]);
       gl.uniform2f(U.uO, O[0], O[1]); gl.uniform1f(U.uPanX, panX()); gl.uniform1f(U.uP, p); gl.uniform1f(U.uSpark, spark); gl.uniform1f(U.uZoom, zoom); gl.uniform1f(U.uSepG, sepG); gl.uniform1f(U.uSepA, sepA);

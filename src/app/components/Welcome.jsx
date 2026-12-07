@@ -13,9 +13,26 @@ export default function Home() {
   const holdFor = 0.2; // share of the section's scroll spent showing the text before the zoom
   const easedScrollProgress = useRef(0); // Use useRef to preserve value across renders
 
+  // Everything here only matters while the section is on or near the screen, so one observer
+  // drives it: the 12MB video isn't fetched with the page (it used to load twice on startup),
+  // it pauses when far away, and the zoom loop only runs while it can be seen.
   useEffect(() => {
+    const c = container.current;
+    const v = video.current;
+    if (!c || !v) return;
+    v.muted = true; // React doesn't reliably set the muted attribute; iOS only autoplays muted video
+    v.loop = true;
+
+    let raf = 0;
+    let near = false;
+    const getScrollProgress = () => {
+      const scrollProgress =
+        stickyMask.current.offsetTop / (c.getBoundingClientRect().height - window.innerHeight);
+      easedScrollProgress.current += (scrollProgress - easedScrollProgress.current) * easing;
+      return easedScrollProgress.current;
+    };
     const animate = () => {
-      if (!stickyMask.current || !container.current) return;
+      if (!stickyMask.current) return;
       // Hold the text at a readable size for the first stretch, then zoom exponentially so it
       // grows at an even pace (a linear zoom pushed it past the screen edges almost at once).
       const p = getScrollProgress();
@@ -23,38 +40,34 @@ export default function Home() {
       const size = initialMaskSize * Math.pow((initialMaskSize + targetMaskSize) / initialMaskSize, t);
       stickyMask.current.style.webkitMaskSize = size * 100 + "%";
       stickyMask.current.style.maskSize = size * 100 + "%";
-      requestAnimationFrame(animate);
+      raf = requestAnimationFrame(animate);
     };
 
-    const getScrollProgress = () => {
-      if (!stickyMask.current || !container.current) return 0;
-      const scrollProgress =
-        stickyMask.current.offsetTop / (container.current.getBoundingClientRect().height - window.innerHeight);
-      const delta = scrollProgress - easedScrollProgress.current; // Access current value
-      easedScrollProgress.current += delta * easing; // Update current value
-      return easedScrollProgress.current;
-    };
-
-    requestAnimationFrame(animate);
-  }, [easing, initialMaskSize, targetMaskSize, holdFor, container]); // Added container to dependencies
-
-  // Background loop: no controls. React doesn't reliably set the muted *attribute*, and iOS only
-  // autoplays muted inline video, so set it on the element and start playback ourselves.
-  useEffect(() => {
-    const v = video.current;
-    if (!v) return;
-    v.muted = true;
-    v.loop = true;
-    const play = () => v.play().catch(() => {});
-    play();
-    // resume if the browser paused it (tab hidden, low-power mode, etc.)
+    const play = () => { if (near && !document.hidden) v.play().catch(() => {}); };
+    const onVisibility = () => play();
+    const io = new IntersectionObserver(([entry]) => {
+      near = entry.isIntersecting;
+      if (near) {
+        if (!v.getAttribute('src')) { v.src = '/images/INTS.mp4'; v.load(); }
+        play();
+        if (!raf) raf = requestAnimationFrame(animate);
+      } else {
+        v.pause();
+        cancelAnimationFrame(raf);
+        raf = 0;
+      }
+    }, { rootMargin: '100% 0px' }); // start a screen early so it's already playing when it arrives
+    io.observe(c);
+    // resume if the browser paused it on its own (tab hidden, low-power mode, etc.)
     v.addEventListener('pause', play);
-    document.addEventListener('visibilitychange', play);
+    document.addEventListener('visibilitychange', onVisibility);
     return () => {
+      io.disconnect();
+      cancelAnimationFrame(raf);
       v.removeEventListener('pause', play);
-      document.removeEventListener('visibilitychange', play);
+      document.removeEventListener('visibilitychange', onVisibility);
     };
-  }, []);
+  }, [easing, initialMaskSize, targetMaskSize, holdFor]);
 
   return (
    
@@ -63,19 +76,16 @@ export default function Home() {
         <div ref={stickyMask} className={styles.stickyMask}>
           <video
             ref={video}
-            autoPlay
             muted
             loop
             playsInline
-            preload="auto"
+            preload="none"
             disablePictureInPicture
             disableRemotePlayback
             controlsList="nodownload nofullscreen noremoteplayback"
             aria-hidden="true"
             tabIndex={-1}
-          >
-            <source src="/images/INTS.mp4" type="video/mp4" />
-          </video>
+          />
         </div>
       </div>
     </main>

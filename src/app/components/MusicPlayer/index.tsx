@@ -16,7 +16,7 @@ const DEFAULT_TRACK: Track = {
   uri: "spotify:track:6cryu85hnENcwiSe5ZlWrl",
   title: "Resurrection",
   artist: "Hans Zimmer",
-  art: "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e02c48092f7547362b01e0cc5b2",
+  art: "https://image-cdn-ak.spotifycdn.com/image/ab67616d00004851c48092f7547362b01e0cc5b2", // 64px cover: shown at 26px on the record
 };
 
 /* ---------- Spotify iFrame API (https://developer.spotify.com/documentation/embeds) ---------- */
@@ -390,11 +390,11 @@ export default function MusicPlayer() {
       window.addEventListener(ev, onInteraction, { capture: true, passive: true })
     );
 
-    // Try right away too; this works when the browser allows autoplay for the site.
-    const attempt = window.setTimeout(() => start(false), 1200);
+    // No silent attempt on page load: browsers almost always block unprompted audio, and
+    // trying meant downloading Spotify's whole embed (~530KB of script plus a preview MP3)
+    // with every page view. Music starts on the visitor's first tap or key press instead.
 
     return () => {
-      window.clearTimeout(attempt);
       stop();
     };
   }, [getController, expectPlayback]);
