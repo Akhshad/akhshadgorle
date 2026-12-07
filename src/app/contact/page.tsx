@@ -23,7 +23,7 @@ type Status = "idle" | "sending" | "sent" | "error";
 
 const field =
   "w-full rounded-xl bg-white/[0.04] border border-white/10 px-4 py-3 text-white placeholder:text-neutral-500 " +
-  "outline-none transition focus:border-[#275BE1] focus:bg-white/[0.06]";
+  "outline-none transition focus:border-[#522BB3] focus:bg-white/[0.06]";
 
 export default function Contact() {
   const [name, setName] = useState("");
@@ -97,7 +97,7 @@ export default function Contact() {
             <h1 className="mt-4 text-5xl sm:text-7xl font-bold leading-[1.02] tracking-tight text-white">
               Let&apos;s make
               <br />
-              something <span className="text-[#275BE1]">good.</span>
+              something <span className="text-[#522BB3]">good.</span>
             </h1>
             <p className="mt-6 max-w-md text-lg text-neutral-400">
               Websites, UI/UX, branding or a logo. Tell me what you&apos;re building and I&apos;ll get back
@@ -109,7 +109,7 @@ export default function Contact() {
               <div className="mt-2 flex flex-wrap items-center gap-3">
                 <a
                   href={`mailto:${EMAIL}`}
-                  className="text-xl sm:text-2xl font-medium text-white underline decoration-white/20 underline-offset-8 hover:decoration-[#275BE1] transition"
+                  className="text-xl sm:text-2xl font-medium text-white underline decoration-white/20 underline-offset-8 hover:decoration-[#522BB3] transition"
                 >
                   {EMAIL}
                 </a>
@@ -161,7 +161,7 @@ export default function Contact() {
                     aria-pressed={topic === t}
                     className={`rounded-full px-4 py-2 text-sm transition border ${
                       topic === t
-                        ? "bg-[#275BE1] border-[#275BE1] text-white"
+                        ? "bg-[#522BB3] border-[#522BB3] text-white"
                         : "border-white/15 text-neutral-300 hover:border-white/40 hover:text-white"
                     }`}
                   >
@@ -231,7 +231,7 @@ function SendButton({ status }: { status: Status }) {
   const spring = { type: "spring", stiffness: 420, damping: 30 } as const;
   const width = status === "sending" ? 56 : "100%";
   const bg =
-    status === "sent" ? "#16a34a" : status === "error" ? "#dc2626" : status === "sending" ? "#275BE1" : "#ffffff";
+    status === "sent" ? "#16a34a" : status === "error" ? "#dc2626" : status === "sending" ? "#522BB3" : "#ffffff";
 
   return (
     <div className="mt-6 flex justify-center">
@@ -248,7 +248,7 @@ function SendButton({ status }: { status: Status }) {
           x: status === "error" && !reduce ? [0, -10, 10, -7, 7, -3, 0] : 0,
         }}
         transition={{ width: spring, backgroundColor: { duration: 0.25 }, x: { duration: 0.45 } }}
-        whileHover={status === "idle" ? { backgroundColor: "#275BE1", color: "#ffffff" } : undefined}
+        whileHover={status === "idle" ? { backgroundColor: "#522BB3", color: "#ffffff" } : undefined}
         whileTap={status === "idle" ? { scale: 0.95 } : undefined}
       >
         <AnimatePresence mode="wait" initial={false}>
@@ -380,7 +380,7 @@ function SentPopup({ name, onClose }: { name: string | null; onClose: () => void
               autoFocus
               onClick={onClose}
               whileTap={{ scale: 0.95 }}
-              className="mt-7 w-full rounded-full bg-white py-3 text-sm font-semibold text-black hover:bg-[#275BE1] hover:text-white transition-colors"
+              className="mt-7 w-full rounded-full bg-white py-3 text-sm font-semibold text-black hover:bg-[#522BB3] hover:text-white transition-colors"
             >
               Done
             </motion.button>
